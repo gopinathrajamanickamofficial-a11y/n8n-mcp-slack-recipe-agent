@@ -1,0 +1,182 @@
+{
+  "name": "Slack- Recipe Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a helpful cooking assistant. A user typed this recipe in Slack: \"{{ $json.text }}\"\n\nList all the products and ingredients needed to make it, grouped by grocery store section.\nUse strict Slack mrkdwn formatting:\n- Use *single asterisks* for bold section headings (never **double asterisks**)\n- Put a matching emoji before each section heading (e.g., 🥦, 🥛, 🥚, 🥫, 🧂)\n- Use a bullet • for each item\n- End with a short friendly note in _italics_",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        32,
+        -16
+      ],
+      "id": "2627cea6-1391-4e87-8b53-204401b9cd70",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        192
+      ],
+      "id": "ff936ece-b090-46d6-80e4-5d15085c9e75",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "b2ve1a7VzFdd0ejf",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Edit Fields').first().json.channel }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        416,
+        -16
+      ],
+      "id": "39ab4637-2c99-42b2-b42c-2702271695bc",
+      "name": "Send a message",
+      "webhookId": "eebb63b9-57e4-4ad0-9488-d132862c9892",
+      "credentials": {
+        "slackApi": {
+          "id": "TycUtfpflbIf11qS",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "slack-mcp-execution",
+        "authentication": "n8nOAuth2",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -528,
+        32
+      ],
+      "id": "7d5a885b-6bb7-453f-ac58-b6bcedd21ef2",
+      "name": "Webhook",
+      "webhookId": "f3dec454-5269-42a8-9b7d-1b1274fa9c95"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c7d95240-8c34-4dce-800a-449c890ea49c",
+              "name": "text",
+              "value": "={{ $json.body.text }}",
+              "type": "string"
+            },
+            {
+              "id": "3465358c-7f19-4ffc-a115-42fca4d1d885",
+              "name": "channel",
+              "value": "C0CV97T9746",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -208,
+        32
+      ],
+      "id": "0f9cb148-a1f7-4de2-b887-39f9677af963",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "78e6fafd-c855-4c9c-a324-8bc8e88a5953",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b697db3238fe2b54c5e0b59e377726d44e17dd83d1361cadbc74965f4e66b382"
+  },
+  "nodeGroups": [],
+  "id": "fbiA2U6Fg8t6xezx",
+  "tags": []
+}
