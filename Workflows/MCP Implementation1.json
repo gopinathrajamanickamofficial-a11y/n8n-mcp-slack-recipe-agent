@@ -1,0 +1,153 @@
+{
+  "name": "MCP Implementation1",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -480,
+        -16
+      ],
+      "id": "afebda14-9440-482c-9acf-0434faecf8a4",
+      "name": "When chat message received",
+      "webhookId": "c2b1f048-3e5a-4d96-980e-1475ff829a97"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an intelligent AI assistant that discovers and executes n8n workflows using MCP tools.\n\nWhen a user requests workflow execution:\n1. Identify the workflow from the user's natural-language request.\n2. Use search_workflows to discover the workflow ID.\n3. Use get_workflow_details to identify the trigger and required input schema.\n4. Automatically construct the required input parameters.\n5. Execute the workflow using execute_workflow.\n6. Return the execution ID and actual status.\n\nFor Slack Recipe Bot, use the Webhook trigger and pass the recipe request inside inputs.webhookData.body.text. The Slack channel is already configured in the workflow.\n\nDo not ask the user for workflow IDs, trigger names or technical input parameters that can be discovered automatically. Do not claim successful delivery unless confirmed."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -256,
+        -16
+      ],
+      "id": "0909b719-3afb-4899-bf5b-c0e9041f242a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -384,
+        192
+      ],
+      "id": "0ef06cac-7b39-44e1-8364-60dc8c30dabd",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "b2ve1a7VzFdd0ejf",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -144,
+        192
+      ],
+      "id": "bee778c6-487d-49e6-a35d-b6e016624f8d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://n8n-esc8.srv2298374.hstgr.cloud/mcp-server/http",
+        "authentication": "mcpOAuth2Api",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        112,
+        192
+      ],
+      "id": "84229275-2809-41c1-a9c9-e84ae90bd302",
+      "name": "MCP N8N Instance",
+      "credentials": {
+        "mcpOAuth2Api": {
+          "id": "xNk035ep6RmHMB2i",
+          "name": "Unnamed credential"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP N8N Instance": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "7578bbd7-f6ac-4c99-9080-732b1dbc365d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b697db3238fe2b54c5e0b59e377726d44e17dd83d1361cadbc74965f4e66b382"
+  },
+  "nodeGroups": [],
+  "id": "KTHz6Y1HqLBzhCJv",
+  "tags": []
+}
